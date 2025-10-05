@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Notebook Registration</title>
+<style>
+/* আগের CSS পুরোটা রাখলাম */
+body { font-family: 'Poppins', sans-serif; background-color: #fceee3; margin: 0; padding: 0; }
+.container { max-width: 900px; margin: 40px auto; background: #fff7f2; border: 2px solid #e3a580; border-radius: 10px; padding: 30px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+h2 { background-color: #b84e2d; color: white; padding: 12px; border-radius: 8px; text-align: center; position: relative; }
+label { font-weight: 600; display: block; margin-top: 15px; }
+input[type="text"], input[type="date"] { width: 100%; padding: 10px; border: 2px solid #e3a580; border-radius: 6px; margin-top: 5px; font-size: 15px; }
+input:focus { outline: none; border-color: #b84e2d; box-shadow: 0 0 6px rgba(184,78,45,0.3); }
+/* Toggle Buttons */
+.modern-toggle { display: flex; gap: 20px; margin-top: 10px; }
+.toggle input { opacity: 0; width: 0; height: 0; }
+.toggle label { display: inline-block; background: #ffe0ca; border: 2px solid #e3a580; border-radius: 25px; padding: 8px 20px; cursor: pointer; transition: all 0.3s ease; }
+.toggle input:checked + label { background: linear-gradient(90deg, #b84e2d, #f77b42); color: white; border-color: #b84e2d; }
+/* Subjects */
+.subject-section { margin-top: 20px; }
+.subject-grid { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; margin-top: 10px; }
+.subject-btn, .paper-btn { text-align: center; border-radius: 8px; border: 2px solid #e3a580; transition: 0.3s; cursor: pointer; }
+.subject-btn { background: #ffe0ca; padding: 8px; font-weight: 500; }
+.paper-btn { background: #fff0e3; padding: 6px; }
+.subject-btn:hover, .paper-btn:hover { background: #b84e2d; color: white; transform: scale(1.05); }
+.selected { background: #b84e2d !important; color: white !important; }
+.disabled { background: #f4f4f4 !important; color: #999 !important; border-color: #ddd !important; cursor: not-allowed !important; transform: none !important; }
+/* Submit Button */
+.submit-btn { width: 100%; background: linear-gradient(90deg, #b84e2d, #f77b42); border: none; color: white; padding: 12px; margin-top: 25px; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; transition: 0.3s; }
+.submit-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 15px rgba(247,123,66,0.3); }
+.error { color: red; margin-top: 10px; }
+/* Popup */
+.popup { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.4); backdrop-filter: blur(4px); display: none; justify-content: center; align-items: center; z-index: 1000; }
+.popup-content { border-radius: 12px; padding: 25px; width: 90%; max-width: 400px; box-shadow: 0 0 20px rgba(0,0,0,0.2); animation: fadeIn 0.3s ease; text-align: center; cursor: default; background: #fff7f2; border: 2px solid #e3a580; }
+.popup-content h3 { margin-bottom: 15px; color: #b84e2d; }
+.popup-content input { width: 100%; padding: 8px; border-radius: 6px; border: 2px solid #e3a580; margin-top: 10px; font-size: 15px; }
+.popup-buttons { display: flex; justify-content: center; gap: 15px; margin-top: 20px; }
+.popup-buttons button { padding: 8px 20px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; transition: 0.3s; }
+.confirm-btn { background: linear-gradient(90deg,#28a745,#1c7c31); color:white; }
+.confirm-btn:hover { transform: scale(1.05); }
+.cancel-btn { background: #dc3545; color:white; }
+.success-icon { font-size: 50px; color: #28a745; margin-bottom: 15px; animation: pop 0.5s ease; }
+@keyframes fadeIn { from {opacity:0; transform:scale(0.9);} to {opacity:1; transform:scale(1);} }
+@keyframes pop { 0% {transform: scale(0);} 70% {transform: scale(1.2);} 100% {transform: scale(1);} }
+
+/* Admin Panel Button in heading */
+#adminBtn {
+  position: absolute;
+  top: 8px;
+  right: 15px;
+  background: linear-gradient(90deg, #f7b67a, #f77b42);
+  border: none;
+  color: white;
+  padding: 6px 14px;
+  font-weight: 600;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+#adminBtn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 12px rgba(247,123,66,0.3);
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h2>Notebook Registration
+    <button id="adminBtn">Admin Panel</button>
+  </h2>
+
+  <label>Notebook Code</label><input type="text" id="code" placeholder="Enter notebook code" maxlength="8">
+  <label>Date</label><input type="date" id="date">
+  <label>Sir Name</label><input type="text" id="sirName" placeholder="Enter sir name">
+  <label>Notebook Type</label>
+  <div class="modern-toggle">
+    <div class="toggle"><input type="radio" id="notebook" name="type" value="Notebook"><label for="notebook">Notebook</label></div>
+    <div class="toggle"><input type="radio" id="practice" name="type" value="Practice"><label for="practice">Practice</label></div>
+  </div>
+
+  <div class="subject-section">
+    <label>Subject</label>
+    <div class="subject-grid">
+      <div class="subject-btn">Accounting</div><div class="paper-btn" data-subject="Accounting" data-paper="1st">1st</div><div class="paper-btn" data-subject="Accounting" data-paper="2nd">2nd</div>
+      <div class="subject-btn">Finance</div><div class="paper-btn" data-subject="Finance" data-paper="1st">1st</div><div class="paper-btn" data-subject="Finance" data-paper="2nd">2nd</div>
+      <div class="subject-btn">Management</div><div class="paper-btn" data-subject="Management" data-paper="1st">1st</div><div class="paper-btn" data-subject="Management" data-paper="2nd">2nd</div>
+      <div class="subject-btn">Agriculture</div><div class="paper-btn" data-subject="Agriculture" data-paper="1st">1st</div><div class="paper-btn" data-subject="Agriculture" data-paper="2nd">2nd</div>
+      <div class="subject-btn">Bangla</div><div class="paper-btn" data-subject="Bangla" data-paper="1st">1st</div><div class="paper-btn" data-subject="Bangla" data-paper="2nd">2nd</div>
+      <div class="subject-btn">English</div><div class="paper-btn" data-subject="English" data-paper="1st">1st</div><div class="paper-btn" data-subject="English" data-paper="2nd">2nd</div>
+      <div class="subject-btn">ICT</div>
+    </div>
+  </div>
+
+  <label>Chapter</label><input type="text" id="chapter" placeholder="Enter chapter name (optional)">
+  <button class="submit-btn" onclick="submitForm()">Submit</button>
+  <p class="error" id="errorMsg"></p>
+</div>
+
+<!-- Popup for submission -->
+<div class="popup" id="popup">
+  <div class="popup-content" id="popupContent">
+    <h3 id="popupTitle">Confirm Your Submission</h3>
+    <div class="popup-details" id="popupDetails"></div>
+    <div class="popup-buttons" id="popupButtons">
+      <button class="confirm-btn" onclick="showSuccess()">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- Popup for admin password -->
+<div class="popup" id="adminPopup">
+  <div class="popup-content">
+    <h3>Enter Admin Password</h3>
+    <input type="password" id="adminPassword" placeholder="Password">
+    <div class="popup-buttons">
+      <button class="confirm-btn" id="adminConfirmBtn">Confirm</button>
+      <button class="cancel-btn" id="adminCancelBtn">Cancel</button>
+    </div>
+    <p id="adminError" style="color:red;margin-top:10px;"></p>
+  </div>
+</div>
+
+<script>
+document.getElementById("date").valueAsDate = new Date();
+let selectedSubject = null, selectedPaper = null;
+const subjects = document.querySelectorAll('.subject-btn');
+const papers = document.querySelectorAll('.paper-btn');
+
+subjects.forEach(btn => {
+  btn.addEventListener('click', () => {
+    subjects.forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    selectedSubject = btn.textContent;
+    selectedPaper = null;
+    papers.forEach(p => {
+      p.classList.remove('selected');
+      if(p.dataset.subject === selectedSubject) p.classList.remove('disabled'); else p.classList.add('disabled');
+    });
+    if(selectedSubject==="ICT") papers.forEach(p=>p.classList.add('disabled'));
+  });
+});
+
+papers.forEach(btn => {
+  btn.addEventListener('click', () => {
+    if(btn.classList.contains('disabled')) return;
+    papers.forEach(b=>b.classList.remove('selected'));
+    btn.classList.add('selected');
+    selectedPaper = btn.dataset.paper;
+  });
+});
+
+const popup = document.getElementById("popup");
+popup.addEventListener('click', e => { if(e.target===popup) closePopup(); });
+
+function submitForm(){
+  const code = document.getElementById('code').value.trim();
+  const date = document.getElementById('date').value;
+  const sirName = document.getElementById('sirName').value.trim();
+  const chapter = document.getElementById('chapter').value.trim();
+  const type = document.querySelector('input[name="type"]:checked')?.value;
+  const error = document.getElementById('errorMsg');
+
+  if(!code || !date || !sirName || !type || !selectedSubject){ error.textContent="⚠️ Fill all required fields"; return;}
+  if(code.length<8){ error.textContent="⚠️ Notebook code must be 8 chars"; return;}
+  if(selectedSubject!=="ICT" && !selectedPaper){ error.textContent="⚠️ Select paper"; return;}
+  error.textContent="";
+
+  const newEntry = { code, date, sirName, type, subject: selectedSubject, paper: selectedPaper, chapter };
+  let entries = JSON.parse(localStorage.getItem('notebooks')||'[]');
+  entries.push(newEntry);
+  localStorage.setItem('notebooks', JSON.stringify(entries));
+
+  const details=`<p><strong>Notebook Code:</strong> ${code}</p>
+    <p><strong>Date:</strong> ${date}</p>
+    <p><strong>Sir Name:</strong> ${sirName}</p>
+    <p><strong>Type:</strong> ${type}</p>
+    <p><strong>Subject:</strong> ${selectedSubject}</p>
+    ${selectedPaper? `<p><strong>Paper:</strong>${selectedPaper}</p>`:""}
+    ${chapter? `<p><strong>Chapter:</strong>${chapter}</p>`:""}`;
+  document.getElementById("popupDetails").innerHTML = details;
+  document.getElementById("popupTitle").textContent="Confirm Your Submission";
+  document.getElementById("popupContent").className="popup-content";
+  document.getElementById("popupButtons").style.display="flex";
+  popup.style.display="flex";
+}
+
+function closePopup(){ popup.style.display="none"; resetPopup(); }
+
+function showSuccess(){
+  const content=document.getElementById("popupContent");
+  content.innerHTML=`<div class="success-icon">✅</div>
+    <h3>Submission Successful!</h3>
+    <p>Your notebook has been registered successfully.</p>`;
+  resetForm();
+}
+
+function resetPopup(){
+  const content=document.getElementById("popupContent");
+  content.innerHTML=`<h3 id="popupTitle">Confirm Your Submission</h3>
+    <div class="popup-details" id="popupDetails"></div>
+    <div class="popup-buttons" id="popupButtons">
+      <button class="confirm-btn" onclick="showSuccess()">Confirm</button>
+    </div>`;
+}
+
+function resetForm(){
+  document.getElementById('code').value="";
+  document.getElementById('sirName').value="";
+  document.getElementById('chapter').value="";
+  document.querySelectorAll('input[name="type"]').forEach(r=>r.checked=false);
+  subjects.forEach(b=>b.classList.remove('selected'));
+  papers.forEach(p=>{p.classList.remove('selected'); p.classList.remove('disabled');});
+  selectedSubject = null; selectedPaper = null;
+  document.getElementById('errorMsg').textContent="";
+  document.getElementById("date").valueAsDate = new Date();
+}
+
+// --- Admin Popup Logic ---
+const adminBtn = document.getElementById('adminBtn');
+const adminPopup = document.getElementById('adminPopup');
+const adminConfirmBtn = document.getElementById('adminConfirmBtn');
+const adminCancelBtn = document.getElementById('adminCancelBtn');
+const adminError = document.getElementById('adminError');
+
+adminBtn.addEventListener('click', ()=>{ 
+  adminPopup.style.display = 'flex';
+  document.getElementById('adminPassword').value = '';
+  adminError.textContent = '';
+});
+
+adminCancelBtn.addEventListener('click', ()=>{ adminPopup.style.display='none'; });
+
+adminConfirmBtn.addEventListener('click', ()=>{
+  const pwd = document.getElementById('adminPassword').value;
+  if(pwd==='sezan@acc'){ // এখানে আপনার password দিন
+    window.location.href='admin.html'; 
+  } else {
+    adminError.textContent='❌ Incorrect password';
+  }
+});
+
+</script>
+</body>
+</html>
